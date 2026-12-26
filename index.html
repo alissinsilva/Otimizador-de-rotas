@@ -1,1086 +1,270 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
-<title>Rota ML Pro 2.1</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Otimizador de Rotas - Calcule a melhor rota para atendimento aos seus clientes">
+    <title>RotaFácil - Otimizador de Rotas</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<style>
-:root {
-  --bg:#0b1120;
-  --panel:#151f32;
-  --panel2:#1d2a40;
-  --yellow:#ffd400;
-  --green:#16c784;
-  --red:#ff5353;
-  --text:#f4f6fb;
-  --muted:#9ca9bd;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-}
-header {
-  background:#111827;
-  padding:17px;
-  border-bottom:2px solid var(--yellow);
-  position:sticky;
-  top:0;
-  z-index:1000;
-}
-header h1 {
-  margin:0;
-  font-size:21px;
-}
-header span {color:var(--yellow)}
-header p {
-  color:var(--muted);
-  margin:6px 0 0;
-  font-size:12px;
-}
-.container {
-  max-width:1100px;
-  margin:auto;
-  padding:14px;
-}
-.card {
-  background:var(--panel);
-  border:1px solid #29364d;
-  border-radius:13px;
-  padding:15px;
-  margin-bottom:14px;
-}
-h2 {
-  font-size:16px;
-  margin:0 0 13px;
-}
-input,textarea,select {
-  width:100%;
-  padding:12px;
-  margin:5px 0 10px;
-  background:#0c1525;
-  border:1px solid #34435d;
-  border-radius:8px;
-  color:white;
-  font-size:14px;
-}
-button {
-  border:0;
-  border-radius:8px;
-  padding:12px;
-  font-weight:bold;
-  cursor:pointer;
-  font-size:13px;
-}
-.btn-yellow {background:var(--yellow);color:#111}
-.btn-green {background:var(--green);color:#07140e}
-.btn-blue {background:#2878e5;color:white}
-.btn-red {background:var(--red);color:white}
-.btn-gray {background:#34435d;color:white}
-.buttons {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:8px;
-}
-.buttons button {width:100%}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-.stat {
-  background:var(--panel2);
-  border-radius:9px;
-  padding:12px 5px;
-  text-align:center;
-}
-.stat strong {
-  display:block;
-  color:var(--yellow);
-  font-size:22px;
-}
-.stat small {color:var(--muted);font-size:11px}
-#map {
-  height:360px;
-  border-radius:10px;
-  overflow:hidden;
-  z-index:1;
-}
-.delivery {
-  background:var(--panel2);
-  border:1px solid #34435d;
-  border-radius:10px;
-  padding:12px;
-  margin:9px 0;
-}
-.delivery.done {
-  opacity:.55;
-  border-color:var(--green);
-}
-.delivery h3 {
-  font-size:14px;
-  margin:0 0 7px;
-}
-.delivery p {
-  font-size:12px;
-  line-height:1.5;
-  color:#d3dbea;
-  margin:4px 0;
-}
-.tag {
-  display:inline-block;
-  font-size:10px;
-  padding:4px 7px;
-  border-radius:5px;
-  background:#34435d;
-  margin:3px 3px 3px 0;
-}
-.tag.done {background:#087d51}
-.tag.pending {background:#765c00}
-.delivery-actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  margin-top:10px;
-}
-.delivery-actions button {
-  flex:1;
-  min-width:95px;
-  padding:9px 6px;
-}
-.muted {color:var(--muted);font-size:12px}
-#status {
-  white-space:pre-wrap;
-  color:var(--yellow);
-  font-size:12px;
-  line-height:1.5;
-}
-footer {
-  text-align:center;
-  padding:20px;
-  color:var(--muted);
-  font-size:11px;
-}
-@media(min-width:750px) {
-  .buttons {grid-template-columns:repeat(4,1fr)}
-  #map {height:480px}
-}
-</style>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- App CSS -->
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i data-lucide="route" class="logo-svg"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>RotaFácil</h1>
+                        <span class="logo-subtitle">Otimizador de Rotas</span>
+                    </div>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" title="Recolher menu">
+                    <i data-lucide="panel-left-close"></i>
+                </button>
+            </div>
 
-<header>
-  <h1>🚚 ROTA <span>ML PRO 2.1</span></h1>
-  <p>Otimizador de entregas • Mercado Livre • Juiz de Fora</p>
-</header>
+            <!-- Base Location -->
+            <div class="section">
+                <div class="section-header">
+                    <i data-lucide="building-2"></i>
+                    <h2>Central (Base)</h2>
+                </div>
+                <div class="base-location-card">
+                    <div class="base-coords">
+                        <span class="coord-label">Lat:</span>
+                        <input type="text" id="baseLat" value="-2.4958075418161236" class="coord-input">
+                    </div>
+                    <div class="base-coords">
+                        <span class="coord-label">Lng:</span>
+                        <input type="text" id="baseLng" value="-44.307243068708296" class="coord-input">
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="updateBaseBtn" title="Atualizar localização da base">
+                        <i data-lucide="map-pin"></i>
+                        <span>Atualizar Base</span>
+                    </button>
+                </div>
+            </div>
 
-<div class="container">
+            <!-- Add Client -->
+            <div class="section">
+                <div class="section-header">
+                    <i data-lucide="user-plus"></i>
+                    <h2>Adicionar Cliente</h2>
+                </div>
+                <div class="add-client-form">
+                    <div class="form-group">
+                        <label for="clientName">Nome do Cliente</label>
+                        <input type="text" id="clientName" placeholder="Ex: João Silva" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientLink">Link do Google Maps</label>
+                        <textarea id="clientLink" placeholder="Cole o link do Google Maps aqui..."
+                            class="input textarea" rows="3"></textarea>
+                    </div>
+                    <div class="form-group coords-manual" id="coordsManual" style="display:none;">
+                        <label>Ou insira as coordenadas manualmente</label>
+                        <div class="coords-row">
+                            <input type="text" id="clientLat" placeholder="Latitude" class="input">
+                            <input type="text" id="clientLng" placeholder="Longitude" class="input">
+                        </div>
+                    </div>
+                    <button class="btn-link" id="toggleManualCoords">
+                        <i data-lucide="settings-2"></i>
+                        <span>Inserir coordenadas manualmente</span>
+                    </button>
+                    <button class="btn btn-primary" id="addClientBtn">
+                        <i data-lucide="plus-circle"></i>
+                        <span>Adicionar Cliente</span>
+                    </button>
+                </div>
+            </div>
 
-  <div class="card">
-    <h2>📊 Resumo da rota</h2>
-    <div class="stats">
-      <div class="stat">
-        <strong id="total">0</strong>
-        <small>Entregas</small>
-      </div>
-      <div class="stat">
-        <strong id="pending">0</strong>
-        <small>Pendentes</small>
-      </div>
-      <div class="stat">
-        <strong id="completed">0</strong>
-        <small>Concluídas</small>
-      </div>
+            <!-- Client List -->
+            <div class="section client-list-section">
+                <div class="section-header">
+                    <i data-lucide="users"></i>
+                    <h2>Clientes (<span id="clientCount">0</span>)</h2>
+                    <button class="btn-icon btn-danger-icon" id="clearAllBtn" title="Remover todos">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+                <div class="client-list" id="clientList">
+                    <div class="empty-state" id="emptyState">
+                        <i data-lucide="map-pin-off"></i>
+                        <p>Nenhum cliente adicionado</p>
+                        <span>Cole links do Google Maps acima para começar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="section section-actions">
+                <button class="btn btn-accent btn-lg" id="calculateRouteBtn" disabled>
+                    <i data-lucide="navigation"></i>
+                    <span>Calcular Melhor Rota</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" id="openGoogleMapsBtn" style="display:none;">
+                    <i data-lucide="external-link"></i>
+                    <span>Abrir no Google Maps</span>
+                </button>
+                <button class="btn btn-share btn-lg" id="shareRouteBtn" style="display:none;">
+                    <i data-lucide="share-2"></i>
+                    <span>Compartilhar Rota</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Toggle -->
+        <button class="mobile-sidebar-toggle" id="mobileSidebarToggle">
+            <i data-lucide="menu"></i>
+        </button>
+
+        <!-- Map Area -->
+        <main class="map-container">
+            <div id="map"></div>
+
+            <!-- Route Summary Overlay -->
+            <div class="route-summary" id="routeSummary" style="display:none;">
+                <div class="route-summary-header">
+                    <h3>
+                        <i data-lucide="flag"></i>
+                        Resumo da Rota
+                    </h3>
+                    <button class="btn-icon" id="closeRouteSummary">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="route-summary-body">
+                    <div class="route-stat">
+                        <div class="stat-icon stat-distance">
+                            <i data-lucide="ruler"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Distância Total</span>
+                            <span class="stat-value" id="totalDistance">0 km</span>
+                        </div>
+                    </div>
+                    <div class="route-stat">
+                        <div class="stat-icon stat-time">
+                            <i data-lucide="clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Tempo Estimado</span>
+                            <span class="stat-value" id="totalTime">0 min</span>
+                        </div>
+                    </div>
+                    <div class="route-stat">
+                        <div class="stat-icon stat-stops">
+                            <i data-lucide="map-pin"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Paradas</span>
+                            <span class="stat-value" id="totalStops">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="route-order" id="routeOrder">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <p>Calculando a melhor rota...</p>
+                </div>
+            </div>
+            <!-- Share Modal -->
+            <div class="share-modal-overlay" id="shareModalOverlay" style="display:none;">
+                <div class="share-modal">
+                    <div class="share-modal-header">
+                        <h3>
+                            <i data-lucide="share-2"></i>
+                            Compartilhar Rota
+                        </h3>
+                        <button class="btn-icon" id="closeShareModal">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <div class="share-modal-body">
+                        <p class="share-description">Envie o link ou a mensagem abaixo para o técnico seguir a rota
+                            diretamente no celular.</p>
+
+                        <!-- Google Maps Link -->
+                        <div class="share-section">
+                            <label class="share-label">
+                                <i data-lucide="map"></i>
+                                Link do Google Maps
+                            </label>
+                            <div class="share-link-box">
+                                <input type="text" id="shareLinkInput" class="share-link-input" readonly>
+                                <button class="btn-copy" id="copyLinkBtn" title="Copiar link">
+                                    <i data-lucide="copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Formatted Message -->
+                        <div class="share-section">
+                            <label class="share-label">
+                                <i data-lucide="message-square"></i>
+                                Mensagem Formatada
+                            </label>
+                            <textarea id="shareMessageText" class="share-message-textarea" readonly rows="8"></textarea>
+                            <button class="btn btn-secondary btn-sm" id="copyMessageBtn">
+                                <i data-lucide="clipboard"></i>
+                                <span>Copiar Mensagem</span>
+                            </button>
+                        </div>
+
+                        <!-- Share Buttons -->
+                        <div class="share-buttons">
+                            <button class="btn btn-whatsapp" id="shareWhatsAppBtn">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                    <path
+                                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                                </svg>
+                                <span>Enviar via WhatsApp</span>
+                            </button>
+                            <button class="btn btn-secondary" id="shareNativeBtn">
+                                <i data-lucide="smartphone"></i>
+                                <span>Compartilhar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
-  </div>
 
-  <div class="card">
-    <h2>📥 Importar planilha de entregas</h2>
-    <p class="muted">
-      Compatível com o modelo: Parada, Rua e Número, Bairro / Complemento,
-      Cidade, CEP, Qtd. Unidades, Janela de Entrega e Rota.
-    </p>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
 
-    <label>Selecionar Excel, CSV ou XML</label>
-    <input type="file" id="fileInput"
-      accept=".xlsx,.xls,.csv,.xml">
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <div class="buttons">
-      <button class="btn-yellow" onclick="importFile()">
-        IMPORTAR ARQUIVO
-      </button>
-      <button class="btn-gray" onclick="downloadTemplate()">
-        BAIXAR MODELO CSV
-      </button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>📍 Origem da rota</h2>
-    <input id="origin" placeholder="Endereço de saída">
-    <div class="buttons">
-      <button class="btn-blue" onclick="useGPS()">
-        USAR MEU GPS
-      </button>
-      <button class="btn-gray" onclick="geocodeOrigin()">
-        LOCALIZAR ORIGEM
-      </button>
-    </div>
-    <p class="muted" id="originStatus">Origem não definida.</p>
-  </div>
-
-  <div class="card">
-    <h2>➕ Adicionar entrega manualmente</h2>
-    <input id="packageId" placeholder="Número da parada ou pacote">
-    <input id="street" placeholder="Rua e número">
-    <input id="neighborhood" placeholder="Bairro / Complemento">
-    <input id="city" value="Juiz de Fora - MG" placeholder="Cidade">
-    <input id="cep" placeholder="CEP">
-    <input id="quantity" type="number" min="1" value="1" placeholder="Quantidade">
-    <input id="window" placeholder="Janela de entrega">
-    <input id="route" placeholder="Rota (ex.: NX705)">
-
-    <button class="btn-yellow" style="width:100%" onclick="addDelivery()">
-      ADICIONAR ENTREGA
-    </button>
-  </div>
-
-  <div class="card">
-    <h2>⚙️ Organizar entregas</h2>
-    <div class="buttons">
-      <button class="btn-green" onclick="optimizeRoute()">
-        OTIMIZAR ROTA
-      </button>
-      <button class="btn-blue" onclick="showAllOnMap()">
-        MOSTRAR NO MAPA
-      </button>
-      <button class="btn-gray" onclick="exportCSV()">
-        EXPORTAR CSV
-      </button>
-      <button class="btn-red" onclick="clearDeliveries()">
-        LIMPAR TUDO
-      </button>
-    </div>
-    <p class="muted">
-      A otimização utiliza distâncias rodoviárias quando disponíveis.
-      É uma heurística e não garante a solução globalmente mais curta.
-    </p>
-    <p id="status"></p>
-  </div>
-
-  <div class="card">
-    <h2>🗺️ Mapa das entregas</h2>
-    <div id="map"></div>
-  </div>
-
-  <div class="card">
-    <h2>📦 Lista de entregas</h2>
-    <div id="deliveryList">
-      <p class="muted">Nenhuma entrega cadastrada.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>🚀 Navegação</h2>
-    <button class="btn-yellow" style="width:100%" onclick="navigateAll()">
-      ABRIR ROTA NO GOOGLE MAPS
-    </button>
-    <p class="muted">
-      O Google Maps abrirá a rota com os destinos disponíveis.
-      Rotas muito longas podem precisar ser divididas em etapas.
-    </p>
-  </div>
-
-</div>
-
-<footer>
-  Rota ML Pro 2.1 • Aplicativo de organização de entregas
-</footer>
-
-<script>
-let deliveries = [];
-let originPoint = null;
-let map;
-let markers = [];
-let routeLine = null;
-
-function initMap() {
-  map = L.map('map').setView([-21.7595,-43.3424],12);
-
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    attribution:'© OpenStreetMap'
-  }).addTo(map);
-}
-
-initMap();
-
-function setStatus(message) {
-  document.getElementById('status').textContent = message;
-}
-
-function normalize(value) {
-  return String(value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g,'')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g,'');
-}
-
-function getField(headers,row,aliases) {
-  for(let i=0;i<headers.length;i++) {
-    const h=normalize(headers[i]);
-    if(aliases.some(a=>h===normalize(a))) {
-      return String(row[i] ?? '').trim();
-    }
-  }
-  return '';
-}
-
-function addFromRow(data) {
-  if(!data.street || !data.city) return false;
-
-  deliveries.push({
-    id:crypto.randomUUID
-      ? crypto.randomUUID()
-      : String(Date.now()+Math.random()),
-
-    code:data.code || 'Entrega '+(deliveries.length+1),
-    street:data.street,
-    neighborhood:data.neighborhood || '',
-    city:data.city,
-    cep:data.cep || '',
-    quantity:data.quantity || '1',
-    window:data.window || '',
-    route:data.route || '',
-    address:'',
-    lat:null,
-    lng:null,
-    done:false,
-    excluded:false
-  });
-
-  return true;
-}
-
-async function importFile() {
-  const file=document.getElementById('fileInput').files[0];
-
-  if(!file) {
-    alert('Selecione um arquivo primeiro.');
-    return;
-  }
-
-  const ext=file.name.split('.').pop().toLowerCase();
-
-  try {
-    if(ext==='xlsx' || ext==='xls') {
-      await importExcel(file);
-    } else if(ext==='csv') {
-      await importCSV(file);
-    } else if(ext==='xml') {
-      await importXML(file);
-    } else {
-      alert('Formato não suportado.');
-      return;
-    }
-
-    renderDeliveries();
-    setStatus('Arquivo importado. '+deliveries.length+' entregas cadastradas.');
-  } catch(error) {
-    console.error(error);
-    alert('Erro ao importar: '+error.message);
-  }
-}
-
-async function importExcel(file) {
-  if(typeof XLSX==='undefined') {
-    throw new Error('Biblioteca Excel não carregada. Verifique a internet.');
-  }
-
-  const buffer=await file.arrayBuffer();
-  const workbook=XLSX.read(buffer,{type:'array'});
-
-  const sheet=workbook.Sheets[workbook.SheetNames[0]];
-  const rows=XLSX.utils.sheet_to_json(sheet,{
-    header:1,
-    defval:'',
-    raw:false
-  });
-
-  if(!rows.length) throw new Error('Planilha vazia.');
-
-  let headerIndex=rows.findIndex(row =>
-    row.some(cell=>normalize(cell)==='parada') &&
-    row.some(cell=>normalize(cell)==='cidade')
-  );
-
-  if(headerIndex<0) {
-    throw new Error('Cabeçalho não encontrado. Confira o modelo da planilha.');
-  }
-
-  const headers=rows[headerIndex];
-  let count=0;
-
-  for(let i=headerIndex+1;i<rows.length;i++) {
-    const row=rows[i];
-
-    const code=getField(headers,row,['Parada']);
-    const street=getField(headers,row,['Rua e Número','Rua e Numero','Endereço']);
-    const neighborhood=getField(headers,row,['Bairro / Complemento','Bairro Complemento']);
-    const city=getField(headers,row,['Cidade']);
-    const cep=getField(headers,row,['CEP']);
-    const quantity=getField(headers,row,['Qtd. Unidades','Quantidade','Qtd Unidades']);
-    const window=getField(headers,row,['Janela de Entrega']);
-    const route=getField(headers,row,['Rota']);
-
-    if(normalize(code)==='total') continue;
-
-    if(addFromRow({
-      code:code ? 'Parada '+code : '',
-      street,
-      neighborhood,
-      city,
-      cep,
-      quantity,
-      window,
-      route
-    })) count++;
-  }
-
-  if(!count) throw new Error('Nenhuma entrega válida encontrada.');
-}
-
-async function importCSV(file) {
-  const textData=await file.text();
-  const lines=textData.replace(/^\uFEFF/,'').split(/\r?\n/);
-
-  const delimiter=lines[0].includes(';')?';':',';
-  const rows=lines.map(line=>parseCSVLine(line,delimiter));
-
-  let headerIndex=rows.findIndex(row =>
-    row.some(c=>normalize(c)==='parada') &&
-    row.some(c=>normalize(c)==='cidade')
-  );
-
-  if(headerIndex<0) throw new Error('Cabeçalhos não encontrados.');
-
-  const headers=rows[headerIndex];
-
-  for(let i=headerIndex+1;i<rows.length;i++) {
-    const row=rows[i];
-
-    const code=getField(headers,row,['Parada']);
-    if(normalize(code)==='total') continue;
-
-    addFromRow({
-      code:code ? 'Parada '+code : '',
-      street:getField(headers,row,['Rua e Número','Rua e Numero','Endereço']),
-      neighborhood:getField(headers,row,['Bairro / Complemento','Bairro Complemento']),
-      city:getField(headers,row,['Cidade']),
-      cep:getField(headers,row,['CEP']),
-      quantity:getField(headers,row,['Qtd. Unidades','Quantidade']),
-      window:getField(headers,row,['Janela de Entrega']),
-      route:getField(headers,row,['Rota'])
-    });
-  }
-}
-
-function parseCSVLine(line,delimiter) {
-  let result=[], current='', quoted=false;
-
-  for(let i=0;i<line.length;i++) {
-    const char=line[i];
-
-    if(char==='"' && line[i+1]==='"' && quoted) {
-      current+='"';
-      i++;
-    } else if(char==='"') {
-      quoted=!quoted;
-    } else if(char===delimiter && !quoted) {
-      result.push(current.trim());
-      current='';
-    } else {
-      current+=char;
-    }
-  }
-
-  result.push(current.trim());
-  return result;
-}
-
-async function importXML(file) {
-  const xmlText=await file.text();
-  const doc=new DOMParser().parseFromString(xmlText,'text/xml');
-
-  if(doc.querySelector('parsererror')) {
-    throw new Error('XML inválido.');
-  }
-
-  const elements=[...doc.querySelectorAll('entrega, delivery, pedido, shipment, pacote, package')];
-
-  if(!elements.length) {
-    throw new Error('Não foram encontrados registros de entrega no XML.');
-  }
-
-  function findText(el,names) {
-    for(const name of names) {
-      const node=[...el.getElementsByTagName('*')]
-        .find(n=>normalize(n.tagName)===normalize(name));
-
-      if(node) return node.textContent.trim();
-    }
-    return '';
-  }
-
-  for(const el of elements) {
-    addFromRow({
-      code:findText(el,['parada','pedido','pacote','codigo','tracking']),
-      street:findText(el,['ruaenumero','endereco','logradouro','rua']),
-      neighborhood:findText(el,['bairrocomplemento','bairro','complemento']),
-      city:findText(el,['cidade','municipio']),
-      cep:findText(el,['cep','zipcode']),
-      quantity:findText(el,['qtdunidades','quantidade']),
-      window:findText(el,['janelaentrega','janela']),
-      route:findText(el,['rota'])
-    });
-  }
-}
-
-function addDelivery() {
-  const data={
-    code:document.getElementById('packageId').value.trim(),
-    street:document.getElementById('street').value.trim(),
-    neighborhood:document.getElementById('neighborhood').value.trim(),
-    city:document.getElementById('city').value.trim(),
-    cep:document.getElementById('cep').value.trim(),
-    quantity:document.getElementById('quantity').value || '1',
-    window:document.getElementById('window').value.trim(),
-    route:document.getElementById('route').value.trim()
-  };
-
-  if(!data.street || !data.city) {
-    alert('Preencha pelo menos rua, número e cidade.');
-    return;
-  }
-
-  addFromRow(data);
-  renderDeliveries();
-
-  ['packageId','street','neighborhood','cep','window','route']
-    .forEach(id=>document.getElementById(id).value='');
-
-  setStatus('Entrega adicionada.');
-}
-
-function fullAddress(d) {
-  return [
-    d.street,
-    d.neighborhood,
-    d.city,
-    d.cep ? 'CEP '+d.cep : '',
-    'Brasil'
-  ].filter(Boolean).join(', ');
-}
-
-function updateStats() {
-  const active=deliveries.filter(d=>!d.excluded);
-  document.getElementById('total').textContent=active.length;
-  document.getElementById('pending').textContent=active.filter(d=>!d.done).length;
-  document.getElementById('completed').textContent=active.filter(d=>d.done).length;
-}
-
-function renderDeliveries() {
-  const container=document.getElementById('deliveryList');
-  const active=deliveries.filter(d=>!d.excluded);
-
-  if(!active.length) {
-    container.innerHTML='<p class="muted">Nenhuma entrega cadastrada.</p>';
-    updateStats();
-    return;
-  }
-
-  container.innerHTML='';
-
-  active.forEach((d,index)=>{
-    const div=document.createElement('div');
-    div.className='delivery'+(d.done?' done':'');
-
-    const title=document.createElement('h3');
-    title.textContent=(index+1)+'. '+d.code;
-    div.appendChild(title);
-
-    const address=document.createElement('p');
-    address.textContent=fullAddress(d);
-    div.appendChild(address);
-
-    const details=document.createElement('p');
-    details.textContent=
-      'Unidades: '+d.quantity+
-      (d.window?' | Janela: '+d.window:'')+
-      (d.route?' | Rota: '+d.route:'');
-    div.appendChild(details);
-
-    const tag=document.createElement('span');
-    tag.className='tag '+(d.done?'done':'pending');
-    tag.textContent=d.done?'ENTREGUE':'PENDENTE';
-    div.appendChild(tag);
-
-    const actions=document.createElement('div');
-    actions.className='delivery-actions';
-
-    const doneBtn=document.createElement('button');
-    doneBtn.className=d.done?'btn-gray':'btn-green';
-    doneBtn.textContent=d.done?'DESFAZER':'ENTREGUE';
-    doneBtn.onclick=()=>toggleDone(d.id);
-    actions.appendChild(doneBtn);
-
-    const mapBtn=document.createElement('button');
-    mapBtn.className='btn-blue';
-    mapBtn.textContent='MAPA';
-    mapBtn.onclick=()=>openGoogleMaps(d);
-    actions.appendChild(mapBtn);
-
-    const excludeBtn=document.createElement('button');
-    excludeBtn.className='btn-red';
-    excludeBtn.textContent='EXCLUIR';
-    excludeBtn.onclick=()=>excludeDelivery(d.id);
-    actions.appendChild(excludeBtn);
-
-    div.appendChild(actions);
-    container.appendChild(div);
-  });
-
-  updateStats();
-}
-
-function toggleDone(id) {
-  const d=deliveries.find(x=>x.id===id);
-  if(d) d.done=!d.done;
-  renderDeliveries();
-  showAllOnMap();
-}
-
-function excludeDelivery(id) {
-  const d=deliveries.find(x=>x.id===id);
-  if(d) d.excluded=true;
-  renderDeliveries();
-  showAllOnMap();
-}
-
-async function geocode(address) {
-  const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+
-    encodeURIComponent(address);
-
-  const response=await fetch(url);
-  if(!response.ok) throw new Error('Falha no serviço de localização.');
-
-  const data=await response.json();
-  if(!data.length) return null;
-
-  return {
-    lat:Number(data[0].lat),
-    lng:Number(data[0].lon)
-  };
-}
-
-async function geocodeAll() {
-  const active=deliveries.filter(d=>!d.excluded);
-  let count=0;
-
-  for(let i=0;i<active.length;i++) {
-    const d=active[i];
-
-    if(d.lat && d.lng) {
-      count++;
-      continue;
-    }
-
-    setStatus('Localizando '+(i+1)+' de '+active.length+': '+d.code);
-
-    try {
-      const point=await geocode(fullAddress(d));
-
-      if(point) {
-        d.lat=point.lat;
-        d.lng=point.lng;
-        count++;
-      }
-    } catch(e) {
-      console.warn(e);
-    }
-
-    // Respeita intervalo entre consultas do serviço público.
-    await new Promise(resolve=>setTimeout(resolve,1100));
-  }
-
-  renderDeliveries();
-  setStatus(count+' de '+active.length+' endereços localizados.');
-  return count;
-}
-
-async function geocodeOrigin() {
-  const address=document.getElementById('origin').value.trim();
-
-  if(!address) {
-    alert('Digite o endereço de origem.');
-    return;
-  }
-
-  setStatus('Localizando origem...');
-
-  try {
-    const point=await geocode(address);
-
-    if(!point) {
-      alert('Não foi possível localizar a origem.');
-      return;
-    }
-
-    originPoint=point;
-    document.getElementById('originStatus').textContent=
-      'Origem localizada: '+point.lat.toFixed(5)+', '+point.lng.toFixed(5);
-
-    showAllOnMap();
-    setStatus('Origem definida.');
-  } catch(e) {
-    alert('Erro ao localizar origem: '+e.message);
-  }
-}
-
-function useGPS() {
-  if(!navigator.geolocation) {
-    alert('GPS não disponível neste navegador.');
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(position=>{
-    originPoint={
-      lat:position.coords.latitude,
-      lng:position.coords.longitude
-    };
-
-    document.getElementById('origin').value='Minha localização atual';
-    document.getElementById('originStatus').textContent='GPS localizado com sucesso.';
-
-    showAllOnMap();
-    setStatus('Origem definida pelo GPS.');
-  },error=>{
-    alert('Não foi possível acessar o GPS. Verifique a permissão e use HTTPS.');
-  },{
-    enableHighAccuracy:true,
-    timeout:15000
-  });
-}
-
-function clearMap() {
-  markers.forEach(m=>map.removeLayer(m));
-  markers=[];
-  if(routeLine) {
-    map.removeLayer(routeLine);
-    routeLine=null;
-  }
-}
-
-function showAllOnMap() {
-  clearMap();
-
-  let points=[];
-
-  if(originPoint) {
-    const marker=L.marker([originPoint.lat,originPoint.lng])
-      .addTo(map).bindPopup('Origem da rota');
-    markers.push(marker);
-    points.push([originPoint.lat,originPoint.lng]);
-  }
-
-  deliveries.filter(d=>!d.excluded && d.lat && d.lng)
-    .forEach((d,index)=>{
-      const marker=L.marker([d.lat,d.lng])
-        .addTo(map)
-        .bindPopup(
-          '<b>'+escapeHTML(d.code)+'</b><br>'+
-          escapeHTML(fullAddress(d))
-        );
-
-      markers.push(marker);
-      points.push([d.lat,d.lng]);
-    });
-
-  if(points.length) {
-    map.fitBounds(points,{padding:[25,25]});
-  }
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g,char=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#039;'
-  }[char]));
-}
-
-async function getRoadMatrix(points) {
-  // OSRM Table API: matriz de tempos rodoviários.
-  const coordinates=points.map(p=>p.lng+','+p.lat).join(';');
-
-  const url='https://router.project-osrm.org/table/v1/driving/'+
-    coordinates+'?annotations=duration';
-
-  const response=await fetch(url);
-
-  if(!response.ok) throw new Error('Falha ao calcular matriz rodoviária.');
-
-  const data=await response.json();
-
-  if(data.code!=='Ok' || !data.durations) {
-    throw new Error('Matriz rodoviária indisponível.');
-  }
-
-  return data.durations;
-}
-
-function routeCost(order,matrix) {
-  let cost=0;
-  let previous=0;
-
-  for(const index of order) {
-    const value=matrix[previous]?.[index];
-    if(value==null) return Infinity;
-    cost+=value;
-    previous=index;
-  }
-
-  return cost;
-}
-
-function nearestNeighbor(matrix) {
-  const n=matrix.length;
-  let remaining=Array.from({length:n-1},(_,i)=>i+1);
-  let order=[];
-  let current=0;
-
-  while(remaining.length) {
-    remaining.sort((a,b)=>
-      (matrix[current][a]??Infinity)-
-      (matrix[current][b]??Infinity)
-    );
-
-    const next=remaining.shift();
-    order.push(next);
-    current=next;
-  }
-
-  return order;
-}
-
-function twoOpt(order,matrix) {
-  let best=order.slice();
-  let improved=true;
-  let iterations=0;
-
-  while(improved && iterations<100) {
-    improved=false;
-    iterations++;
-
-    for(let i=0;i<best.length-1;i++) {
-      for(let k=i+1;k<best.length;k++) {
-        const candidate=best.slice();
-        const reversed=candidate.slice(i,k+1).reverse();
-        candidate.splice(i,k-i+1,...reversed);
-
-        if(routeCost(candidate,matrix)<routeCost(best,matrix)) {
-          best=candidate;
-          improved=true;
-        }
-      }
-    }
-  }
-
-  return best;
-}
-
-async function optimizeRoute() {
-  const active=deliveries.filter(d=>!d.excluded && !d.done);
-
-  if(!active.length) {
-    alert('Não existem entregas pendentes.');
-    return;
-  }
-
-  if(!originPoint) {
-    alert('Defina sua origem pelo GPS ou endereço.');
-    return;
-  }
-
-  if(active.length>90) {
-    alert('Para esta versão, otimize no máximo 90 entregas por vez.');
-    return;
-  }
-
-  setStatus('Localizando endereços...');
-
-  const found=await geocodeAll();
-
-  if(active.some(d=>!d.lat || !d.lng)) {
-    alert('Alguns endereços não foram localizados. Confira os endereços e tente novamente.');
-    return;
-  }
-
-  try {
-    const points=[
-      originPoint,
-      ...active.map(d=>({lat:d.lat,lng:d.lng}))
-    ];
-
-    setStatus('Calculando distâncias pelas ruas...');
-
-    const matrix=await getRoadMatrix(points);
-
-    let order=nearestNeighbor(matrix);
-    order=twoOpt(order,matrix);
-
-    const ordered=order.map(i=>active[i-1]);
-
-    let nextIndex=0;
-
-    deliveries=deliveries.map(d=>{
-      if(!d.excluded && !d.done) {
-        return ordered.includes(d) ? ordered[nextIndex++] : d;
-      }
-      return d;
-    });
-
-    renderDeliveries();
-    showAllOnMap();
-
-    const totalSeconds=routeCost(order,matrix);
-    const minutes=Math.round(totalSeconds/60);
-
-    setStatus(
-      'Rota organizada com distâncias rodoviárias. '+
-      'Tempo estimado de deslocamento: '+minutes+' minutos. '+
-      'A estimativa não inclui tempo de parada e pode variar no trânsito.'
-    );
-
-  } catch(error) {
-    console.error(error);
-    setStatus('Não foi possível calcular a rota rodoviária: '+error.message);
-    alert('Serviço de rotas indisponível. Tente novamente mais tarde.');
-  }
-}
-
-function openGoogleMaps(d) {
-  const destination=encodeURIComponent(fullAddress(d));
-  const url='https://www.google.com/maps/dir/?api=1&destination='+
-    destination+'&travelmode=driving';
-
-  window.open(url,'_blank');
-}
-
-function navigateAll() {
-  const active=deliveries.filter(d=>!d.excluded && !d.done);
-
-  if(!active.length) {
-    alert('Não há entregas pendentes.');
-    return;
-  }
-
-  const origin=originPoint
-    ? originPoint.lat+','+originPoint.lng
-    : '';
-
-  const destinations=active.map(d=>fullAddress(d));
-
-  // Google Maps aceita destino e waypoints.
-  // Limita a quantidade para evitar URLs excessivamente longas.
-  const batch=destinations.slice(0,9);
-
-  let url='https://www.google.com/maps/dir/?api=1';
-
-  if(origin) url+='&origin='+encodeURIComponent(origin);
-
-  url+='&destination='+encodeURIComponent(batch[batch.length-1]);
-  url+='&travelmode=driving';
-
-  if(batch.length>1) {
-    url+='&waypoints='+encodeURIComponent(batch.slice(0,-1).join('|'));
-  }
-
-  window.open(url,'_blank');
-
-  if(destinations.length>9) {
-    alert('Foram enviados os primeiros 10 destinos. Divida a rota em etapas para navegar pelos demais.');
-  }
-}
-
-function exportCSV() {
-  const headers=[
-    'Parada','Rua e Número','Bairro / Complemento',
-    'Cidade','CEP','Qtd. Unidades',
-    'Janela de Entrega','Rota','Status','Latitude','Longitude'
-  ];
-
-  const rows=deliveries.filter(d=>!d.excluded).map(d=>[
-    d.code,d.street,d.neighborhood,d.city,d.cep,
-    d.quantity,d.window,d.route,
-    d.done?'Entregue':'Pendente',
-    d.lat??'',d.lng??''
-  ]);
-
-  const csv=[headers,...rows]
-    .map(row=>row.map(value=>
-      '"'+String(value??'').replace(/"/g,'""')+'"'
-    ).join(';')).join('\n');
-
-  const blob=new Blob(['\uFEFF'+csv],{
-    type:'text/csv;charset=utf-8'
-  });
-
-  const link=document.createElement('a');
-  link.href=URL.createObjectURL(blob);
-  link.download='rota_ml_exportada.csv';
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
-function downloadTemplate() {
-  const csv=[
-    'Parada;Rua e Número;Bairro / Complemento;Cidade;CEP;Qtd. Unidades;Janela de Entrega;Rota',
-    '4;Rua Batista de Oliveira 1298;Condomínio Batista;Juiz de Fora - MG;36010532;1;08:30h a 12:30h;NX705',
-    '5;Rua Edmundo Bitencourt 41;Biarritz Residence;Juiz de Fora - MG;36021060;2;08:30h a 12:30h;NX705'
-  ].join('\n');
-
-  const blob=new Blob(['\uFEFF'+csv],{
-    type:'text/csv;charset=utf-8'
-  });
-
-  const link=document.createElement('a');
-  link.href=URL.createObjectURL(blob);
-  link.download='modelo_rota_ml.csv';
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
-function clearDeliveries() {
-  if(!confirm('Deseja realmente apagar todas as entregas?')) return;
-
-  deliveries=[];
-  renderDeliveries();
-  clearMap();
-  setStatus('Lista limpa.');
-}
-
-renderDeliveries();
-</script>
+    <!-- App JS -->
+    <script src="app.js"></script>
 </body>
+
 </html>
