@@ -1,270 +1,753 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Otimizador de Rotas - Calcule a melhor rota para atendimento aos seus clientes">
-    <title>RotaFácil - Otimizador de Rotas</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101318">
+<title>Circuit ML Pro 2.2</title>
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
-    <!-- App CSS -->
-    <link rel="stylesheet" href="styles.css">
+<style>
+:root{
+ --bg:#101318;--side:#171c24;--panel:#1c222c;
+ --panel2:#242c38;--border:#303a49;
+ --yellow:#ffd400;--green:#19c784;--red:#ff5555;
+ --blue:#3887f5;--text:#f4f6f9;--muted:#929eaf;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;flex-shrink:0;background:var(--side);
+ border-right:1px solid var(--border);padding:18px 13px;
+ display:flex;flex-direction:column;gap:18px;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:7px}
+.logo{
+ width:38px;height:38px;border-radius:10px;background:var(--yellow);
+ color:#111;display:grid;place-items:center;font-size:21px;font-weight:900
+}
+.brand strong{font-size:17px;letter-spacing:.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.nav-title{color:#748197;font-size:10px;font-weight:bold;padding:0 10px;letter-spacing:1px}
+.nav button{
+ display:flex;align-items:center;gap:12px;width:100%;
+ padding:12px 11px;background:transparent;color:#bdc6d4;
+ border-radius:8px;text-align:left;margin-top:4px;font-size:13px
+}
+.nav button:hover,.nav button.active{background:#303747;color:var(--yellow)}
+.nav .ico{font-size:17px;width:22px;text-align:center}
+.side-bottom{margin-top:auto}
+.connection{padding:12px;background:#202b29;border:1px solid #315143;border-radius:9px;font-size:11px;color:#8fe2b6}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+.main{flex:1;min-width:0}
+.topbar{
+ min-height:65px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px 22px;background:#141920;gap:12px
+}
+.topbar h1{font-size:17px;margin:0}
+.topbar p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{
+ padding:10px 13px;border-radius:7px;font-size:12px;font-weight:bold;
+ background:var(--panel2);color:white
+}
+.btn.yellow{background:var(--yellow);color:#111}
+.btn.green{background:var(--green);color:#07160e}
+.btn.blue{background:var(--blue);color:white}
+.btn.red{background:var(--red);color:white}
+.btn:hover{filter:brightness(1.12)}
+.content{padding:18px;max-width:1800px;margin:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.metric{
+ background:var(--panel);border:1px solid var(--border);
+ padding:15px;border-radius:10px;min-width:0
+}
+.metric-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.metric-value{font-size:27px;font-weight:bold;margin-top:12px}
+.metric small{color:var(--muted);font-size:10px}
+.metric .symbol{font-size:18px;color:var(--yellow)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-head{
+ padding:14px 15px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.panel-head h2{font-size:13px;margin:0}
+.panel-head small{font-size:10px;color:var(--muted)}
+.map-tools{display:flex;gap:6px;flex-wrap:wrap}
+.map-tools button{font-size:10px;padding:8px;background:var(--panel2);color:#ddd;border-radius:6px}
+#map{height:570px;width:100%;background:#202936}
+.map-foot{padding:10px 13px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between}
+.right-col{display:flex;flex-direction:column;gap:14px}
+.commands{padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.command{
+ background:var(--panel2);color:white;border:1px solid var(--border);
+ border-radius:8px;padding:13px 8px;text-align:left;font-size:11px
+}
+.command b{display:block;font-size:19px;margin-bottom:8px}
+.command.primary{background:#38320b;border-color:#756400;color:var(--yellow)}
+.command.success{background:#14382d;border-color:#246b4e;color:#72e3ae}
+.command.danger{background:#3c2225;border-color:#67383d;color:#ff9292}
+.command:hover{filter:brightness(1.2)}
+.field{padding:12px}
+.field label{font-size:10px;color:var(--muted);display:block;margin:7px 0 5px}
+.field input,.field select{
+ width:100%;background:#111720;color:white;border:1px solid var(--border);
+ border-radius:7px;padding:11px;font-size:12px
+}
+.field input:focus{outline:1px solid var(--yellow)}
+.full{width:100%;margin-top:9px}
+.deliveries-head{display:flex;gap:7px;padding:11px}
+.deliveries-head input,.deliveries-head select{
+ min-width:0;background:#111720;border:1px solid var(--border);
+ border-radius:7px;color:white;padding:10px;font-size:11px
+}
+.deliveries-head input{flex:1}
+.delivery-list{padding:0 10px 10px;max-height:530px;overflow:auto}
+.stop{
+ padding:12px;margin-bottom:8px;background:#222a36;
+ border:1px solid var(--border);border-radius:8px
+}
+.stop.done{opacity:.58;border-color:#27865c}
+.stop-top{display:flex;justify-content:space-between;gap:8px}
+.stop-title{font-size:12px;font-weight:bold}
+.stop-address{font-size:11px;color:#c3ccda;line-height:1.5;margin:8px 0}
+.stop-meta{font-size:10px;color:var(--muted);line-height:1.6}
+.status{
+ display:inline-block;border-radius:5px;padding:4px 7px;
+ background:#51430d;color:#ffe36a;font-size:9px
+}
+.status.done{background:#164a35;color:#78e9ae}
+.stop-actions{display:flex;gap:5px;margin-top:9px}
+.stop-actions button{flex:1;padding:8px 5px;border-radius:6px;font-size:10px;font-weight:bold}
+.empty{text-align:center;padding:35px 10px;color:var(--muted);font-size:12px}
+#notice{padding:10px 13px;font-size:11px;color:var(--yellow);line-height:1.5}
+.file-input{display:none}
+.modal-back{
+ display:none;position:fixed;inset:0;background:#000b;z-index:3000;
+ align-items:center;justify-content:center;padding:15px
+}
+.modal{
+ background:var(--panel);border:1px solid var(--border);border-radius:12px;
+ width:min(480px,100%);max-height:90vh;overflow:auto;padding:18px
+}
+.modal h2{font-size:16px;margin-top:0}
+.modal label{font-size:11px;color:var(--muted)}
+.modal input{width:100%;padding:11px;background:#101720;color:white;border:1px solid var(--border);border-radius:7px;margin:6px 0 10px}
+.modal-buttons{display:flex;gap:8px;margin-top:10px}
+.mobile-nav{display:none}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#202a37;color:white}
+.leaflet-popup-content{font-size:12px}
+@media(max-width:1050px){
+ .sidebar{width:205px}
+ .workspace{grid-template-columns:minmax(0,1fr) 300px}
+ #map{height:500px}
+}
+@media(max-width:760px){
+ .sidebar{display:none}
+ .topbar{padding:12px}
+ .topbar h1{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .content{padding:10px;padding-bottom:75px}
+ .metrics{grid-template-columns:repeat(2,1fr);gap:8px}
+ .metric{padding:12px}
+ .metric-value{font-size:23px}
+ .workspace{grid-template-columns:1fr}
+ #map{height:390px}
+ .right-col{display:grid;grid-template-columns:1fr}
+ .delivery-list{max-height:none}
+ .mobile-nav{
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  z-index:2000;background:#171c24;border-top:1px solid var(--border);
+  justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))
+ }
+ .mobile-nav button{background:transparent;color:#bdc6d4;font-size:10px}
+ .mobile-nav span{display:block;font-size:19px;margin-bottom:3px}
+}
+</style>
 </head>
 
 <body>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <div class="logo">
-                    <div class="logo-icon">
-                        <i data-lucide="route" class="logo-svg"></i>
-                    </div>
-                    <div class="logo-text">
-                        <h1>RotaFácil</h1>
-                        <span class="logo-subtitle">Otimizador de Rotas</span>
-                    </div>
-                </div>
-                <button class="sidebar-toggle" id="sidebarToggle" title="Recolher menu">
-                    <i data-lucide="panel-left-close"></i>
-                </button>
-            </div>
+<div class="app">
 
-            <!-- Base Location -->
-            <div class="section">
-                <div class="section-header">
-                    <i data-lucide="building-2"></i>
-                    <h2>Central (Base)</h2>
-                </div>
-                <div class="base-location-card">
-                    <div class="base-coords">
-                        <span class="coord-label">Lat:</span>
-                        <input type="text" id="baseLat" value="-2.4958075418161236" class="coord-input">
-                    </div>
-                    <div class="base-coords">
-                        <span class="coord-label">Lng:</span>
-                        <input type="text" id="baseLng" value="-44.307243068708296" class="coord-input">
-                    </div>
-                    <button class="btn btn-secondary btn-sm" id="updateBaseBtn" title="Atualizar localização da base">
-                        <i data-lucide="map-pin"></i>
-                        <span>Atualizar Base</span>
-                    </button>
-                </div>
-            </div>
+<aside class="sidebar">
+ <div class="brand">
+  <div class="logo">C</div>
+  <div><strong>CIRCUIT ML</strong><small>PROFESSIONAL 2.2</small></div>
+ </div>
 
-            <!-- Add Client -->
-            <div class="section">
-                <div class="section-header">
-                    <i data-lucide="user-plus"></i>
-                    <h2>Adicionar Cliente</h2>
-                </div>
-                <div class="add-client-form">
-                    <div class="form-group">
-                        <label for="clientName">Nome do Cliente</label>
-                        <input type="text" id="clientName" placeholder="Ex: João Silva" class="input">
-                    </div>
-                    <div class="form-group">
-                        <label for="clientLink">Link do Google Maps</label>
-                        <textarea id="clientLink" placeholder="Cole o link do Google Maps aqui..."
-                            class="input textarea" rows="3"></textarea>
-                    </div>
-                    <div class="form-group coords-manual" id="coordsManual" style="display:none;">
-                        <label>Ou insira as coordenadas manualmente</label>
-                        <div class="coords-row">
-                            <input type="text" id="clientLat" placeholder="Latitude" class="input">
-                            <input type="text" id="clientLng" placeholder="Longitude" class="input">
-                        </div>
-                    </div>
-                    <button class="btn-link" id="toggleManualCoords">
-                        <i data-lucide="settings-2"></i>
-                        <span>Inserir coordenadas manualmente</span>
-                    </button>
-                    <button class="btn btn-primary" id="addClientBtn">
-                        <i data-lucide="plus-circle"></i>
-                        <span>Adicionar Cliente</span>
-                    </button>
-                </div>
-            </div>
+ <div class="nav">
+  <div class="nav-title">OPERAÇÃO</div>
+  <button class="active" onclick="goTo('dashboard')"><span class="ico">▦</span>Painel geral</button>
+  <button onclick="goTo('mapPanel')"><span class="ico">◎</span>Mapa de entregas</button>
+  <button onclick="goTo('stopsPanel')"><span class="ico">☷</span>Lista de paradas</button>
+  <button onclick="openModal()"><span class="ico">＋</span>Adicionar entrega</button>
+  <div class="nav-title" style="margin-top:18px">FERRAMENTAS</div>
+  <button onclick="document.getElementById('fileInput').click()"><span class="ico">⇧</span>Importar planilha</button>
+  <button onclick="exportCSV()"><span class="ico">⇩</span>Exportar relatório</button>
+  <button onclick="useGPS()"><span class="ico">⌖</span>Localização GPS</button>
+ </div>
 
-            <!-- Client List -->
-            <div class="section client-list-section">
-                <div class="section-header">
-                    <i data-lucide="users"></i>
-                    <h2>Clientes (<span id="clientCount">0</span>)</h2>
-                    <button class="btn-icon btn-danger-icon" id="clearAllBtn" title="Remover todos">
-                        <i data-lucide="trash-2"></i>
-                    </button>
-                </div>
-                <div class="client-list" id="clientList">
-                    <div class="empty-state" id="emptyState">
-                        <i data-lucide="map-pin-off"></i>
-                        <p>Nenhum cliente adicionado</p>
-                        <span>Cole links do Google Maps acima para começar</span>
-                    </div>
-                </div>
-            </div>
+ <div class="side-bottom">
+  <div class="connection"><span class="dot"></span>Interface pronta para operação<br><small>Serviços externos dependem de internet.</small></div>
+  <div style="font-size:10px;color:#718096;padding:13px 5px">CIRCUIT ML PRO • V2.2</div>
+ </div>
+</aside>
 
-            <!-- Actions -->
-            <div class="section section-actions">
-                <button class="btn btn-accent btn-lg" id="calculateRouteBtn" disabled>
-                    <i data-lucide="navigation"></i>
-                    <span>Calcular Melhor Rota</span>
-                </button>
-                <button class="btn btn-secondary btn-lg" id="openGoogleMapsBtn" style="display:none;">
-                    <i data-lucide="external-link"></i>
-                    <span>Abrir no Google Maps</span>
-                </button>
-                <button class="btn btn-share btn-lg" id="shareRouteBtn" style="display:none;">
-                    <i data-lucide="share-2"></i>
-                    <span>Compartilhar Rota</span>
-                </button>
-            </div>
-        </aside>
+<main class="main" id="dashboard">
+ <header class="topbar">
+  <div>
+   <h1>Painel de controle de entregas</h1>
+   <p id="today">OPERAÇÃO • MERCADO LIVRE</p>
+  </div>
+  <div class="top-actions">
+   <button class="btn desktop-only" onclick="openModal()">＋ Nova parada</button>
+   <button class="btn yellow" onclick="optimizeRoute()">⚡ Otimizar rota</button>
+  </div>
+ </header>
 
-        <!-- Mobile Toggle -->
-        <button class="mobile-sidebar-toggle" id="mobileSidebarToggle">
-            <i data-lucide="menu"></i>
-        </button>
+ <div class="content">
+  <section class="metrics">
+   <div class="metric">
+    <div class="metric-head">TOTAL DE PARADAS <span class="symbol">▣</span></div>
+    <div class="metric-value" id="total">0</div>
+    <small>Entregas cadastradas</small>
+   </div>
+   <div class="metric">
+    <div class="metric-head">PENDENTES <span class="symbol">◷</span></div>
+    <div class="metric-value" id="pending">0</div>
+    <small>Aguardando entrega</small>
+   </div>
+   <div class="metric">
+    <div class="metric-head">CONCLUÍDAS <span class="symbol">✓</span></div>
+    <div class="metric-value" id="completed">0</div>
+    <small>Entregas finalizadas</small>
+   </div>
+   <div class="metric">
+    <div class="metric-head">UNIDADES <span class="symbol">▤</span></div>
+    <div class="metric-value" id="units">0</div>
+    <small>Volume informado na planilha</small>
+   </div>
+  </section>
 
-        <!-- Map Area -->
-        <main class="map-container">
-            <div id="map"></div>
+  <section class="workspace">
+   <div class="panel" id="mapPanel">
+    <div class="panel-head">
+     <div><h2>MAPA OPERACIONAL</h2><small>Visualização geográfica das paradas</small></div>
+     <div class="map-tools">
+      <button onclick="showAllOnMap()">⊙ Enquadrar</button>
+      <button onclick="optimizeRoute()">⚡ Rota</button>
+     </div>
+    </div>
+    <div id="map"></div>
+    <div class="map-foot">
+     <span>🟡 Paradas pendentes &nbsp; 🟢 Concluídas</span>
+     <span id="mapCount">0 paradas no mapa</span>
+    </div>
+   </div>
 
-            <!-- Route Summary Overlay -->
-            <div class="route-summary" id="routeSummary" style="display:none;">
-                <div class="route-summary-header">
-                    <h3>
-                        <i data-lucide="flag"></i>
-                        Resumo da Rota
-                    </h3>
-                    <button class="btn-icon" id="closeRouteSummary">
-                        <i data-lucide="x"></i>
-                    </button>
-                </div>
-                <div class="route-summary-body">
-                    <div class="route-stat">
-                        <div class="stat-icon stat-distance">
-                            <i data-lucide="ruler"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-label">Distância Total</span>
-                            <span class="stat-value" id="totalDistance">0 km</span>
-                        </div>
-                    </div>
-                    <div class="route-stat">
-                        <div class="stat-icon stat-time">
-                            <i data-lucide="clock"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-label">Tempo Estimado</span>
-                            <span class="stat-value" id="totalTime">0 min</span>
-                        </div>
-                    </div>
-                    <div class="route-stat">
-                        <div class="stat-icon stat-stops">
-                            <i data-lucide="map-pin"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-label">Paradas</span>
-                            <span class="stat-value" id="totalStops">0</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="route-order" id="routeOrder">
-                    <!-- Filled dynamically -->
-                </div>
-            </div>
-
-            <!-- Loading Overlay -->
-            <div class="loading-overlay" id="loadingOverlay" style="display:none;">
-                <div class="loading-content">
-                    <div class="loading-spinner"></div>
-                    <p>Calculando a melhor rota...</p>
-                </div>
-            </div>
-            <!-- Share Modal -->
-            <div class="share-modal-overlay" id="shareModalOverlay" style="display:none;">
-                <div class="share-modal">
-                    <div class="share-modal-header">
-                        <h3>
-                            <i data-lucide="share-2"></i>
-                            Compartilhar Rota
-                        </h3>
-                        <button class="btn-icon" id="closeShareModal">
-                            <i data-lucide="x"></i>
-                        </button>
-                    </div>
-                    <div class="share-modal-body">
-                        <p class="share-description">Envie o link ou a mensagem abaixo para o técnico seguir a rota
-                            diretamente no celular.</p>
-
-                        <!-- Google Maps Link -->
-                        <div class="share-section">
-                            <label class="share-label">
-                                <i data-lucide="map"></i>
-                                Link do Google Maps
-                            </label>
-                            <div class="share-link-box">
-                                <input type="text" id="shareLinkInput" class="share-link-input" readonly>
-                                <button class="btn-copy" id="copyLinkBtn" title="Copiar link">
-                                    <i data-lucide="copy"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Formatted Message -->
-                        <div class="share-section">
-                            <label class="share-label">
-                                <i data-lucide="message-square"></i>
-                                Mensagem Formatada
-                            </label>
-                            <textarea id="shareMessageText" class="share-message-textarea" readonly rows="8"></textarea>
-                            <button class="btn btn-secondary btn-sm" id="copyMessageBtn">
-                                <i data-lucide="clipboard"></i>
-                                <span>Copiar Mensagem</span>
-                            </button>
-                        </div>
-
-                        <!-- Share Buttons -->
-                        <div class="share-buttons">
-                            <button class="btn btn-whatsapp" id="shareWhatsAppBtn">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                    <path
-                                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                                </svg>
-                                <span>Enviar via WhatsApp</span>
-                            </button>
-                            <button class="btn btn-secondary" id="shareNativeBtn">
-                                <i data-lucide="smartphone"></i>
-                                <span>Compartilhar</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+   <div class="right-col">
+    <div class="panel">
+     <div class="panel-head"><h2>COMANDOS DA OPERAÇÃO</h2></div>
+     <div class="commands">
+      <button class="command primary" onclick="optimizeRoute()"><b>⚡</b>Otimizar rota</button>
+      <button class="command success" onclick="startRoute()"><b>▶</b>Iniciar rota</button>
+      <button class="command" onclick="useGPS()"><b>⌖</b>Capturar GPS</button>
+      <button class="command" onclick="navigateAll()"><b>➤</b>Navegar</button>
+      <button class="command" onclick="document.getElementById('fileInput').click()"><b>⇧</b>Importar arquivo</button>
+      <button class="command" onclick="exportCSV()"><b>⇩</b>Exportar dados</button>
+      <button class="command" onclick="openModal()"><b>＋</b>Nova parada</button>
+      <button class="command danger" onclick="clearAll()"><b>×</b>Limpar rota</button>
+     </div>
     </div>
 
-    <!-- Toast Container -->
-    <div class="toast-container" id="toastContainer"></div>
+    <div class="panel">
+     <div class="panel-head"><h2>CONFIGURAÇÃO DA ROTA</h2></div>
+     <div class="field">
+      <label>ORIGEM / PONTO DE PARTIDA</label>
+      <input id="origin" placeholder="Ex.: Juiz de Fora - MG">
+      <button class="btn full" onclick="geocodeOrigin()">LOCALIZAR ENDEREÇO</button>
+      <button class="btn full" onclick="useGPS()">USAR MINHA LOCALIZAÇÃO</button>
+      <label>IDENTIFICAÇÃO DA ROTA</label>
+      <input id="routeName" placeholder="Ex.: NX705">
+      <div id="originStatus" style="font-size:10px;color:var(--muted);margin-top:8px">Origem não definida.</div>
+     </div>
+    </div>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <div class="panel">
+     <div class="panel-head"><h2>STATUS DO SISTEMA</h2></div>
+     <div id="notice">Aguardando importação ou cadastro das entregas.</div>
+    </div>
+   </div>
+  </section>
 
-    <!-- App JS -->
-    <script src="app.js"></script>
+  <section class="panel" id="stopsPanel" style="margin-top:15px">
+   <div class="panel-head">
+    <div><h2>GERENCIAMENTO DE PARADAS</h2><small>Controle individual das entregas</small></div>
+    <button class="btn yellow" onclick="openModal()">＋ Adicionar</button>
+   </div>
+   <div class="deliveries-head">
+    <input id="search" placeholder="Pesquisar endereço, parada ou CEP..." oninput="render()">
+    <select id="filter" onchange="render()">
+     <option value="all">Todas</option>
+     <option value="pending">Pendentes</option>
+     <option value="done">Concluídas</option>
+    </select>
+   </div>
+   <div class="delivery-list" id="deliveryList">
+    <div class="empty">Importe sua planilha para começar.</div>
+   </div>
+  </section>
+ </div>
+</main>
+</div>
+
+<nav class="mobile-nav">
+ <button onclick="goTo('dashboard')"><span>▦</span>Painel</button>
+ <button onclick="goTo('mapPanel')"><span>◎</span>Mapa</button>
+ <button onclick="openModal()"><span>＋</span>Adicionar</button>
+ <button onclick="goTo('stopsPanel')"><span>☷</span>Paradas</button>
+ <button onclick="document.getElementById('fileInput').click()"><span>⇧</span>Importar</button>
+</nav>
+
+<input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls,.csv,.xml">
+
+<div class="modal-back" id="modal">
+ <div class="modal">
+  <h2>＋ Nova entrega</h2>
+  <label>PARADA / PACOTE</label><input id="mCode" placeholder="Ex.: Parada 01">
+  <label>RUA E NÚMERO</label><input id="mStreet" placeholder="Rua e número">
+  <label>BAIRRO / COMPLEMENTO</label><input id="mNeighborhood" placeholder="Bairro ou condomínio">
+  <label>CIDADE</label><input id="mCity" value="Juiz de Fora - MG">
+  <label>CEP</label><input id="mCep" placeholder="CEP">
+  <label>QUANTIDADE DE UNIDADES</label><input id="mQuantity" type="number" min="1" value="1">
+  <label>JANELA DE ENTREGA</label><input id="mWindow" placeholder="08:30h a 12:30h">
+  <label>ROTA</label><input id="mRoute" placeholder="NX705">
+  <div class="modal-buttons">
+   <button class="btn yellow" style="flex:1" onclick="addManual()">SALVAR ENTREGA</button>
+   <button class="btn" onclick="closeModal()">CANCELAR</button>
+  </div>
+ </div>
+</div>
+
+<script>
+let deliveries=[];
+let originPoint=null;
+let map,markers=[],routeLayer=null;
+let routeStarted=false;
+
+function initMap(){
+ map=L.map('map').setView([-21.7595,-43.3424],12);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© OpenStreetMap contributors'
+ }).addTo(map);
+}
+initMap();
+
+document.getElementById('today').textContent=
+ 'OPERAÇÃO • '+new Date().toLocaleDateString('pt-BR');
+
+function notify(msg){
+ document.getElementById('notice').textContent=msg;
+}
+
+function goTo(id){
+ document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function normalize(v){
+ return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ .toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+
+function field(headers,row,aliases){
+ for(let i=0;i<headers.length;i++){
+  if(aliases.some(a=>normalize(a)===normalize(headers[i])))
+   return String(row[i]??'').trim();
+ }
+ return '';
+}
+
+function addRow(d){
+ if(!d.street||!d.city)return false;
+ deliveries.push({
+  id:Date.now()+'-'+Math.random(),
+  code:d.code||'Parada '+(deliveries.length+1),
+  street:d.street,neighborhood:d.neighborhood||'',
+  city:d.city,cep:d.cep||'',quantity:d.quantity||'1',
+  window:d.window||'',route:d.route||'',
+  lat:null,lng:null,done:false,excluded:false
+ });
+ return true;
+}
+
+document.getElementById('fileInput').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='xlsx'||ext==='xls')await importExcel(file);
+  else if(ext==='csv')await importCSV(file);
+  else if(ext==='xml')await importXML(file);
+  else throw Error('Formato não suportado.');
+  render();notify('Arquivo importado. Confira os endereços e as paradas.');
+ }catch(err){alert('Erro na importação: '+err.message);}
+ e.target.value='';
+});
+
+async function importExcel(file){
+ if(!window.XLSX)throw Error('Biblioteca Excel não carregada.');
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+ const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{
+  header:1,defval:'',raw:false
+ });
+ const hi=rows.findIndex(r=>
+  r.some(x=>normalize(x)==='parada')&&r.some(x=>normalize(x)==='cidade'));
+ if(hi<0)throw Error('Cabeçalho Parada/Cidade não encontrado.');
+ const h=rows[hi];let n=0;
+ rows.slice(hi+1).forEach(r=>{
+  const code=field(h,r,['Parada']);
+  if(normalize(code)==='total')return;
+  if(addRow({
+   code:code?'Parada '+code:'',
+   street:field(h,r,['Rua e Número','Rua e Numero','Endereço']),
+   neighborhood:field(h,r,['Bairro / Complemento','Bairro Complemento']),
+   city:field(h,r,['Cidade']),cep:field(h,r,['CEP']),
+   quantity:field(h,r,['Qtd. Unidades','Quantidade']),
+   window:field(h,r,['Janela de Entrega']),
+   route:field(h,r,['Rota'])
+  }))n++;
+ });
+ if(!n)throw Error('Nenhuma linha de entrega válida.');
+}
+
+function csvParse(line,sep){
+ let out=[],v='',q=false;
+ for(let i=0;i<line.length;i++){
+  let c=line[i];
+  if(c==='"'&&q&&line[i+1]==='"'){v+='"';i++;}
+  else if(c==='"')q=!q;
+  else if(c===sep&&!q){out.push(v.trim());v='';}
+  else v+=c;
+ }
+ out.push(v.trim());return out;
+}
+
+async function importCSV(file){
+ const lines=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/);
+ const sep=lines[0].includes(';')?';':',';
+ const rows=lines.map(l=>csvParse(l,sep));
+ const hi=rows.findIndex(r=>r.some(x=>normalize(x)==='parada')&&r.some(x=>normalize(x)==='cidade'));
+ if(hi<0)throw Error('Cabeçalho não encontrado.');
+ const h=rows[hi];
+ rows.slice(hi+1).forEach(r=>{
+  const code=field(h,r,['Parada']);
+  if(normalize(code)==='total')return;
+  addRow({
+   code:code?'Parada '+code:'',
+   street:field(h,r,['Rua e Número','Rua e Numero','Endereço']),
+   neighborhood:field(h,r,['Bairro / Complemento','Bairro Complemento']),
+   city:field(h,r,['Cidade']),cep:field(h,r,['CEP']),
+   quantity:field(h,r,['Qtd. Unidades','Quantidade']),
+   window:field(h,r,['Janela de Entrega']),
+   route:field(h,r,['Rota'])
+  });
+ });
+}
+
+async function importXML(file){
+ const doc=new DOMParser().parseFromString(await file.text(),'text/xml');
+ if(doc.querySelector('parsererror'))throw Error('XML inválido.');
+ const nodes=[...doc.querySelectorAll('entrega,delivery,pedido,shipment,pacote,package')];
+ if(!nodes.length)throw Error('Nenhum registro de entrega reconhecido.');
+ function val(el,names){
+  const all=[...el.getElementsByTagName('*')];
+  const n=all.find(x=>names.includes(normalize(x.tagName)));
+  return n?n.textContent.trim():'';
+ }
+ nodes.forEach(el=>addRow({
+  code:val(el,['parada','pedido','pacote','codigo','tracking']),
+  street:val(el,['ruaenumero','endereco','logradouro','rua']),
+  neighborhood:val(el,['bairro','complemento','bairrocomplemento']),
+  city:val(el,['cidade','municipio']),cep:val(el,['cep','zipcode']),
+  quantity:val(el,['quantidade','qtdunidades']),
+  window:val(el,['janela','janelaentrega']),route:val(el,['rota'])
+ }));
+}
+
+function fullAddress(d){
+ return [d.street,d.neighborhood,d.city,d.cep?'CEP '+d.cep:'','Brasil']
+ .filter(Boolean).join(', ');
+}
+
+function render(){
+ const active=deliveries.filter(d=>!d.excluded);
+ const pending=active.filter(d=>!d.done);
+ const done=active.filter(d=>d.done);
+ document.getElementById('total').textContent=active.length;
+ document.getElementById('pending').textContent=pending.length;
+ document.getElementById('completed').textContent=done.length;
+ document.getElementById('units').textContent=
+  active.reduce((s,d)=>s+(parseInt(d.quantity)||1),0);
+
+ const query=normalize(document.getElementById('search').value);
+ const filter=document.getElementById('filter').value;
+ const list=active.filter(d=>{
+  const match=normalize([d.code,fullAddress(d),d.cep].join(' ')).includes(query);
+  return match&&(filter==='all'||(filter==='done'?d.done:!d.done));
+ });
+ const box=document.getElementById('deliveryList');
+ box.innerHTML='';
+ if(!list.length){box.innerHTML='<div class="empty">Nenhuma parada encontrada.</div>';return;}
+
+ list.forEach(d=>{
+  const item=document.createElement('article');
+  item.className='stop'+(d.done?' done':'');
+  const top=document.createElement('div');top.className='stop-top';
+  const title=document.createElement('span');title.className='stop-title';title.textContent=d.code;
+  const badge=document.createElement('span');badge.className='status'+(d.done?' done':'');
+  badge.textContent=d.done?'CONCLUÍDA':'PENDENTE';
+  top.append(title,badge);item.append(top);
+
+  const address=document.createElement('div');address.className='stop-address';
+  address.textContent=fullAddress(d);item.append(address);
+  const meta=document.createElement('div');meta.className='stop-meta';
+  meta.textContent='Unidades: '+d.quantity+
+   (d.window?' • Janela: '+d.window:'')+(d.route?' • Rota: '+d.route:'');
+  item.append(meta);
+
+  const actions=document.createElement('div');actions.className='stop-actions';
+  const doneBtn=document.createElement('button');
+  doneBtn.className='btn '+(d.done?'':'green');
+  doneBtn.textContent=d.done?'REABRIR':'✓ ENTREGUE';
+  doneBtn.onclick=()=>toggleDone(d.id);
+  const mapBtn=document.createElement('button');mapBtn.className='btn blue';
+  mapBtn.textContent='MAPA';mapBtn.onclick=()=>openOne(d);
+  const delBtn=document.createElement('button');delBtn.className='btn red';
+  delBtn.textContent='EXCLUIR';delBtn.onclick=()=>exclude(d.id);
+  actions.append(doneBtn,mapBtn,delBtn);item.append(actions);box.append(item);
+ });
+}
+
+function openModal(){document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+function addManual(){
+ const d={
+  code:document.getElementById('mCode').value.trim(),
+  street:document.getElementById('mStreet').value.trim(),
+  neighborhood:document.getElementById('mNeighborhood').value.trim(),
+  city:document.getElementById('mCity').value.trim(),
+  cep:document.getElementById('mCep').value.trim(),
+  quantity:document.getElementById('mQuantity').value,
+  window:document.getElementById('mWindow').value.trim(),
+  route:document.getElementById('mRoute').value.trim()
+ };
+ if(!d.street||!d.city){alert('Informe rua e cidade.');return;}
+ addRow(d);closeModal();render();
+ ['mCode','mStreet','mNeighborhood','mCep','mWindow','mRoute']
+ .forEach(id=>document.getElementById(id).value='');
+ notify('Entrega adicionada.');
+}
+
+function toggleDone(id){
+ const d=deliveries.find(x=>x.id===id);if(d)d.done=!d.done;
+ render();showAllOnMap();
+}
+function exclude(id){
+ const d=deliveries.find(x=>x.id===id);if(d)d.excluded=true;
+ render();showAllOnMap();
+}
+function clearAll(){
+ if(!confirm('Apagar todas as entregas?'))return;
+ deliveries=[];render();clearMap();notify('Rota limpa.');
+}
+
+async function geocode(address){
+ const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(address));
+ if(!response.ok)throw Error('Serviço de localização indisponível.');
+ const data=await response.json();
+ return data.length?{lat:+data[0].lat,lng:+data[0].lon}:null;
+}
+
+async function geocodeOrigin(){
+ const value=document.getElementById('origin').value.trim();
+ if(!value){alert('Digite um endereço de origem.');return;}
+ try{
+  notify('Localizando origem...');
+  originPoint=await geocode(value+', Brasil');
+  if(!originPoint)throw Error('Origem não encontrada.');
+  document.getElementById('originStatus').textContent='Origem localizada.';
+  showAllOnMap();notify('Origem definida.');
+ }catch(e){alert(e.message);}
+}
+
+function useGPS(){
+ if(!navigator.geolocation){alert('GPS indisponível.');return;}
+ navigator.geolocation.getCurrentPosition(p=>{
+  originPoint={lat:p.coords.latitude,lng:p.coords.longitude};
+  document.getElementById('origin').value='Minha localização atual';
+  document.getElementById('originStatus').textContent='GPS capturado.';
+  showAllOnMap();notify('Localização atual definida como origem.');
+ },()=>alert('Permita o acesso ao GPS. Em geral, HTTPS é necessário.'),{enableHighAccuracy:true,timeout:15000});
+}
+
+async function locateDeliveries(){
+ const active=deliveries.filter(d=>!d.excluded&&!d.done);
+ for(let i=0;i<active.length;i++){
+  const d=active[i];
+  if(d.lat&&d.lng)continue;
+  notify('Localizando parada '+(i+1)+' de '+active.length);
+  try{
+   const p=await geocode(fullAddress(d));
+   if(p){d.lat=p.lat;d.lng=p.lng;}
+  }catch(e){}
+  await new Promise(r=>setTimeout(r,1100));
+ }
+ return active;
+}
+
+function clearMap(){
+ markers.forEach(m=>map.removeLayer(m));markers=[];
+ if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}
+}
+
+function showAllOnMap(){
+ clearMap();let bounds=[];
+ if(originPoint){
+  const m=L.marker([originPoint.lat,originPoint.lng]).addTo(map)
+   .bindPopup('PONTO DE PARTIDA');
+  markers.push(m);bounds.push([originPoint.lat,originPoint.lng]);
+ }
+ const active=deliveries.filter(d=>!d.excluded&&d.lat&&d.lng);
+ active.forEach((d,i)=>{
+  const color=d.done?'#19c784':'#ffd400';
+  const icon=L.divIcon({
+   className:'',
+   html:'<div style="background:'+color+';color:#111;border:2px solid #fff;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-weight:bold;font-size:12px;box-shadow:0 2px 7px #0009">'+(i+1)+'</div>',
+   iconSize:[29,29],iconAnchor:[14,14]
+  });
+  const m=L.marker([d.lat,d.lng],{icon}).addTo(map)
+   .bindPopup('<b>'+escapeHTML(d.code)+'</b><br>'+escapeHTML(fullAddress(d))+'<br>'+(d.done?'Concluída':'Pendente'));
+  markers.push(m);bounds.push([d.lat,d.lng]);
+ });
+ document.getElementById('mapCount').textContent=active.length+' paradas localizadas';
+ if(bounds.length)map.fitBounds(bounds,{padding:[25,25]});
+}
+
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function roadMatrix(points){
+ const coords=points.map(p=>p.lng+','+p.lat).join(';');
+ const r=await fetch('https://router.project-osrm.org/table/v1/driving/'+coords+'?annotations=duration');
+ if(!r.ok)throw Error('OSRM indisponível.');
+ const j=await r.json();
+ if(j.code!=='Ok'||!j.durations)throw Error('Não foi possível montar a matriz rodoviária.');
+ return j.durations;
+}
+
+function cost(order,m){
+ let sum=0,prev=0;
+ for(const i of order){if(m[prev][i]==null)return Infinity;sum+=m[prev][i];prev=i;}
+ return sum;
+}
+function nearest(m){
+ let rest=Array.from({length:m.length-1},(_,i)=>i+1),order=[],current=0;
+ while(rest.length){
+  rest.sort((a,b)=>(m[current][a]??Infinity)-(m[current][b]??Infinity));
+  const n=rest.shift();order.push(n);current=n;
+ }
+ return order;
+}
+function improve(order,m){
+ let best=order.slice(),changed=true,round=0;
+ while(changed&&round++<80){
+  changed=false;
+  for(let i=0;i<best.length-1;i++){
+   for(let k=i+1;k<best.length;k++){
+    const test=best.slice();
+    test.splice(i,k-i+1,...test.slice(i,k+1).reverse());
+    if(cost(test,m)<cost(best,m)){best=test;changed=true;}
+   }
+  }
+ }
+ return best;
+}
+
+async function optimizeRoute(){
+ const active=deliveries.filter(d=>!d.excluded&&!d.done);
+ if(!active.length){alert('Nenhuma entrega pendente.');return;}
+ if(!originPoint){alert('Defina a origem pelo GPS ou endereço.');return;}
+ if(active.length>90){alert('Divida a operação em grupos de até 90 paradas.');return;}
+ try{
+  notify('Localizando endereços...');
+  await locateDeliveries();
+  if(active.some(d=>!d.lat||!d.lng))throw Error('Há endereços que não foram localizados. Confira a planilha.');
+  notify('Calculando distâncias rodoviárias...');
+  const matrix=await roadMatrix([originPoint,...active.map(d=>({lat:d.lat,lng:d.lng}))]);
+  const order=improve(nearest(matrix),matrix);
+  const ordered=order.map(i=>active[i-1]);
+  let pos=0;
+  deliveries=deliveries.map(d=>{
+   if(!d.excluded&&!d.done)return ordered[pos++]||d;
+   return d;
+  });
+  const mins=Math.round(cost(order,matrix)/60);
+  render();showAllOnMap();
+  notify('Rota reorganizada. Tempo estimado de deslocamento: '+mins+' minutos, sem considerar paradas ou trânsito.');
+ }catch(e){notify(e.message);alert(e.message);}
+}
+
+async function startRoute(){
+ if(!originPoint){alert('Defina a origem antes de iniciar.');return;}
+ if(!deliveries.some(d=>!d.excluded&&!d.done)){alert('Não há entregas pendentes.');return;}
+ await optimizeRoute();
+ routeStarted=true;
+ navigateAll();
+}
+
+function openOne(d){
+ if(d.lat&&d.lng)map.setView([d.lat,d.lng],17);
+ else{
+  const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(fullAddress(d));
+  window.open(url,'_blank');return;
+ }
+}
+function navigateAll(){
+ const active=deliveries.filter(d=>!d.excluded&&!d.done);
+ if(!active.length){alert('Nenhuma parada pendente.');return;}
+ const batch=active.slice(0,10);
+ let url='https://www.google.com/maps/dir/?api=1';
+ if(originPoint)url+='&origin='+encodeURIComponent(originPoint.lat+','+originPoint.lng);
+ url+='&destination='+encodeURIComponent(fullAddress(batch[batch.length-1]));
+ url+='&travelmode=driving';
+ if(batch.length>1)url+='&waypoints='+encodeURIComponent(batch.slice(0,-1).map(fullAddress).join('|'));
+ window.open(url,'_blank');
+ if(active.length>10)alert('A navegação abriu os primeiros 10 destinos. Divida o restante em outra etapa.');
+}
+
+function exportCSV(){
+ const headers=['Parada','Rua e Número','Bairro / Complemento','Cidade','CEP','Qtd. Unidades','Janela de Entrega','Rota','Status','Latitude','Longitude'];
+ const rows=deliveries.filter(d=>!d.excluded).map(d=>[
+  d.code,d.street,d.neighborhood,d.city,d.cep,d.quantity,d.window,d.route,
+  d.done?'Entregue':'Pendente',d.lat||'',d.lng||''
+ ]);
+ const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='circuit_ml_relatorio.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
 </body>
-
 </html>
